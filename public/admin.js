@@ -1,0 +1,9 @@
+const form=document.getElementById('upload-form'),statusBox=document.getElementById('upload-status'),list=document.getElementById('admin-list');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+form.addEventListener('submit',async e=>{e.preventDefault();statusBox.textContent='Téléversement en cours…';const data=new FormData(form);try{const r=await fetch('/api/admin/upload',{method:'POST',body:data});const out=await r.json();if(!r.ok)throw new Error(out.error||'Erreur');statusBox.textContent=out.message;form.reset();await loadAdmin();}catch(err){statusBox.textContent=err.message;}});
+document.getElementById('refresh-admin').addEventListener('click',loadAdmin);
+async function loadAdmin(){list.textContent='Chargement…';try{const r=await fetch('/api/admin/jingles');if(!r.ok)throw new Error('Accès refusé. Vérifiez votre connexion Google Cloudflare Access.');const items=await r.json();if(!items.length){list.textContent='Aucun fichier téléversé.';return;}list.innerHTML=items.map(x=>`<div class="admin-row"><div><strong>${esc(x.title)}</strong><small>${esc(x.category)} · ${x.published?'Publié':'Masqué'} · ${esc(x.filename)}</small></div><div><button data-toggle="${encodeURIComponent(x.key)}" data-pub="${!x.published}">${x.published?'Masquer':'Publier'}</button> <button class="danger" data-delete="${encodeURIComponent(x.key)}">Supprimer</button></div></div>`).join('');
+list.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{await fetch('/api/admin/jingles/'+b.dataset.toggle,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({published:b.dataset.pub==='true'})});loadAdmin();});
+list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer définitivement ce fichier ?')){await fetch('/api/admin/jingles/'+b.dataset.delete,{method:'DELETE'});loadAdmin();}});
+}catch(e){list.textContent=e.message;}}
+loadAdmin();

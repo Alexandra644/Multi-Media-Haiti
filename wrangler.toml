@@ -1,0 +1,17 @@
+name = "multi-media-haiti"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[r2_buckets]]
+binding = "JINGLES"
+bucket_name = "multi-media-haiti-jingles"
+
+[vars]
+ADMIN_EMAIL = "djchachoumix13@gmail.com"
+RADIO_NAME = "Radio City Inter Haïti 87.5 FM"
+RADIO_STREAM = "https://stream.zeno.fm/axx2xqseb8zuv"
+WHATSAPP_NUMBER = "50931319164"
